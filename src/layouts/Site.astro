@@ -12,6 +12,7 @@ interface Props {
     hideFooter?: boolean;
     hasTranslation?: boolean;
     isLandingPage?: boolean;
+    footerMaxWidth?: string;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
     hideFooter = false,
     hasTranslation = true,
     isLandingPage = false,
+    footerMaxWidth = "var(--container-width)",
 } = Astro.props;
 
 const site = "https://tulaalife.com";
@@ -533,6 +535,7 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                 align-items: center;
                 justify-content: center;
                 width: 100%;
+                max-width: var(--footer-max-width, var(--container-width));
                 gap: clamp(1rem, 2.5vh, 1.75rem);
             }
 
@@ -770,6 +773,7 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                                 ? "scroll-section footer-scroll-section"
                                 : "normal-footer"
                         }
+                        style={`--footer-max-width: ${footerMaxWidth};`}
                     >
                         <div class="container footer-section-inner">
                             <FooterCard />
