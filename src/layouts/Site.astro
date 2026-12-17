@@ -12,6 +12,7 @@ interface Props {
     hideFooter?: boolean;
     hasTranslation?: boolean;
     isLandingPage?: boolean;
+    footerMaxWidth?: string;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
     hideFooter = false,
     hasTranslation = true,
     isLandingPage = false,
+    footerMaxWidth = "var(--container-width)",
 } = Astro.props;
 
 const site = "https://tulaalife.com";
@@ -46,18 +48,18 @@ const ui = {
         privacy: "Privacy",
         terms: "Terms",
         contact: "Contact",
-        download: "Get App",
+        download: "Get Free App",
         back: "Back",
         yoga: "Yoga Plans",
         audio: "Sleep & Audio",
-        blog: "Articles",
+        blog: "Blog",
         faq: "FAQ",
     },
     hi: {
         privacy: "गोपनीयता",
         terms: "शर्तें",
         contact: "संपर्क",
-        download: "ऐप पाएं",
+        download: "फ्री ऐप पाएं",
         back: "वापस",
         yoga: "योग प्लान",
         audio: "ध्यान ऑडियो",
@@ -269,6 +271,8 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
             }
 
             html.is-landing .scroll-container {
+                position: relative;
+                z-index: 1;
                 height: 100dvh;
                 width: 100%;
                 overflow-y: auto;
@@ -295,6 +299,8 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
             }
 
             html:not(.is-landing) .scroll-container {
+                position: relative;
+                z-index: 1;
                 padding-top: var(--header-height);
                 min-height: 100vh;
             }
@@ -306,10 +312,10 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
 
             .animate-on-scroll {
                 opacity: 0;
-                transform: translateY(18px);
+                transform: translateY(20px) scale(0.99);
                 transition:
-                    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+                    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
             }
             .delay-1 {
                 transition-delay: 0.1s;
@@ -317,10 +323,13 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
             .delay-2 {
                 transition-delay: 0.2s;
             }
+            .delay-3 {
+                transition-delay: 0.3s;
+            }
 
             .is-visible .animate-on-scroll {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translateY(0) scale(1);
             }
 
             .site-header {
@@ -347,6 +356,32 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                 align-items: center;
                 gap: 10px;
             }
+            .header-nav {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .header-nav-link {
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-muted);
+                padding: 6px 12px;
+                border-radius: 99px;
+                transition:
+                    color 0.2s ease,
+                    background-color 0.2s ease;
+                white-space: nowrap;
+            }
+            .header-nav-link:hover,
+            .header-nav-link.active {
+                color: var(--primary);
+                background: var(--primary-soft);
+            }
+            @media (max-width: 820px) {
+                .header-nav {
+                    display: none;
+                }
+            }
             .logo {
                 display: flex;
                 align-items: center;
@@ -367,17 +402,22 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
             }
 
             .header-download-btn {
-                background: var(--primary);
+                background: var(--btn-gradient);
                 color: oklch(15% 0.02 155);
-                padding: 7px 15px;
+                padding: 8px 16px;
                 border-radius: 99px;
-                font-size: 0.8rem;
+                font-size: 0.82rem;
                 font-weight: 700;
-                border: none;
+                border: 1px solid color-mix(in srgb, var(--primary) 80%, #ffffff 20%);
+                box-shadow: var(--btn-shadow);
                 cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
                 transition:
-                    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                    background-color 0.2s ease;
+                    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                    box-shadow 0.2s ease,
+                    filter 0.2s ease;
                 white-space: nowrap;
             }
 
@@ -386,7 +426,47 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
             }
 
             .header-download-btn:hover {
-                transform: translateY(-1px) scale(1.02);
+                transform: translateY(-1.5px);
+                box-shadow: var(--btn-shadow-hover);
+                filter: brightness(1.04);
+            }
+
+            .header-download-btn:active {
+                transform: translateY(1px) scale(0.975);
+                box-shadow: var(--btn-shadow-active);
+            }
+
+            @media (max-width: 480px) {
+                .site-header .inner {
+                    padding: 0 14px;
+                }
+                .logo {
+                    gap: 7px;
+                    font-size: 0.98rem;
+                }
+                .logo img {
+                    width: 26px;
+                    height: 26px;
+                }
+                .header-actions {
+                    gap: 6px;
+                }
+                .header-download-btn {
+                    padding: 7px 12px;
+                    font-size: 0.76rem;
+                    gap: 4px;
+                }
+                .header-download-btn svg {
+                    display: none;
+                }
+                .lang-toggle {
+                    padding: 5px 9px;
+                    font-size: 0.74rem;
+                }
+                .theme-toggle {
+                    width: 32px;
+                    height: 32px;
+                }
             }
 
             .lang-toggle {
@@ -455,6 +535,7 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                 align-items: center;
                 justify-content: center;
                 width: 100%;
+                max-width: var(--footer-max-width, var(--container-width));
                 gap: clamp(1rem, 2.5vh, 1.75rem);
             }
 
@@ -535,6 +616,11 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
     </head>
 
     <body>
+        <div class="ambient-canvas" aria-hidden="true">
+            <div class="ambient-blob ambient-blob--1"></div>
+            <div class="ambient-blob ambient-blob--2"></div>
+            <div class="ambient-blob ambient-blob--3"></div>
+        </div>
         <header class="site-header">
             <div class="container inner">
                 <div class="header-left">
@@ -548,6 +634,44 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                         <span>Tulaa</span>
                     </a>
                 </div>
+                <nav class="header-nav" aria-label="Primary">
+                    <a
+                        href={getLink("/yoga")}
+                        class:list={[
+                            "header-nav-link",
+                            { active: cleanPath.includes("/yoga") },
+                        ]}
+                    >
+                        {t.yoga}
+                    </a>
+                    <a
+                        href={getLink("/audio")}
+                        class:list={[
+                            "header-nav-link",
+                            { active: cleanPath.includes("/audio") },
+                        ]}
+                    >
+                        {t.audio}
+                    </a>
+                    <a
+                        href={getLink("/blog")}
+                        class:list={[
+                            "header-nav-link",
+                            { active: cleanPath.includes("/blog") },
+                        ]}
+                    >
+                        {t.blog}
+                    </a>
+                    <a
+                        href={getLink("/faq")}
+                        class:list={[
+                            "header-nav-link",
+                            { active: cleanPath.includes("/faq") },
+                        ]}
+                    >
+                        {t.faq}
+                    </a>
+                </nav>
                 <div class="header-actions">
                     <button
                         id="nav-download-btn"
@@ -555,7 +679,21 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                         data-ios={IOS_URL}
                         data-android={ANDROID_URL}
                     >
-                        {t.download}
+                        <span>{t.download}</span>
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
                     </button>
                     {
                         hasTranslation && (
@@ -635,6 +773,7 @@ const ANDROID_URL = "https://play.google.com/store/apps/details?id=life.tulaa";
                                 ? "scroll-section footer-scroll-section"
                                 : "normal-footer"
                         }
+                        style={`--footer-max-width: ${footerMaxWidth};`}
                     >
                         <div class="container footer-section-inner">
                             <FooterCard />
