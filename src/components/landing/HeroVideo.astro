@@ -6,8 +6,15 @@ const currentLang = Astro.currentLocale || "en";
 const ui = {
     en: {
         basePoster: "poster",
+        badge: "Inside the App",
         titleTop: "Easy 15-Min Sessions,",
         titleBottom: "Real Relief.",
+        sub: "Follow calm video & voice cues at home, with no equipment or internet needed.",
+        ctaLabel: "Try Free in Tulaa App",
+        floatTop: "Offline Ready",
+        floatTopSub: "Works anywhere",
+        floatBottom: "5.0 Rated",
+        floatBottomSub: "Zero ads, ever",
         pills: [
             { label: "Clear Video Guides", icon: "video" },
             { label: "Practice Timer", icon: "timer" },
@@ -16,8 +23,15 @@ const ui = {
     },
     hi: {
         basePoster: "poster-hindi",
+        badge: "ऐप की झलक",
         titleTop: "रोज़ 15 मिनट,",
         titleBottom: "पूरा आराम।",
+        sub: "घर पर आसान वीडियो और वॉइस गाइड के साथ अभ्यास करें, बिना इंटरनेट के।",
+        ctaLabel: "Tulaa ऐप फ्री में आज़माएं",
+        floatTop: "ऑफलाइन चले",
+        floatTopSub: "कहीं भी अभ्यास करें",
+        floatBottom: "5.0 रेटिंग",
+        floatBottomSub: "जीरो विज्ञापन",
         pills: [
             { label: "आसान वीडियो गाइड", icon: "video" },
             { label: "प्रैक्टिस टाइमर", icon: "timer" },
@@ -44,11 +58,13 @@ const videoMp4 =
 <section id="app-preview" class="scroll-section video-section">
     <div class="container video-grid">
         <div class="video-copy animate-on-scroll">
+            <span class="badge-small">{t.badge}</span>
             <h2 class="section-title">
                 {t.titleTop}
                 <br />
                 <span class="text-gradient">{t.titleBottom}</span>
             </h2>
+            <p class="body-text video-sub">{t.sub}</p>
 
             <div class="feature-chips-grid">
                 {t.pills.map((pill) => (
@@ -110,11 +126,33 @@ const videoMp4 =
             </div>
 
             <div class="video-cta desktop-only-cta">
-                <StoreButtons compact={true} />
+                <StoreButtons compact={true} label={t.ctaLabel} />
             </div>
         </div>
 
         <div class="visual-backlightstage">
+            <div
+                class="floating-badge floating-badge--top premium-gloss-surface"
+                aria-hidden="true"
+            >
+                <span class="fb-dot fb-dot--sage">✓</span>
+                <div class="fb-text">
+                    <strong>{t.floatTop}</strong>
+                    <span>{t.floatTopSub}</span>
+                </div>
+            </div>
+
+            <div
+                class="floating-badge floating-badge--bottom premium-gloss-surface"
+                aria-hidden="true"
+            >
+                <span class="fb-dot fb-dot--warm">★</span>
+                <div class="fb-text">
+                    <strong>{t.floatBottom}</strong>
+                    <span>{t.floatBottomSub}</span>
+                </div>
+            </div>
+
             <div
                 class="phone-frame-wrapper animate-on-scroll"
                 id="phoneWrapper"
@@ -138,12 +176,19 @@ const videoMp4 =
                 <video
                     id="heroVideo"
                     class="app-video"
+                    autoplay
                     loop
                     muted
                     playsinline
+                    webkit-playsinline
+                    disablepictureinpicture
                     preload="none"
                 ></video>
             </div>
+        </div>
+
+        <div class="video-cta mobile-only-cta">
+            <StoreButtons compact={true} centered={true} label={t.ctaLabel} />
         </div>
     </div>
 </section>
@@ -151,7 +196,9 @@ const videoMp4 =
 <script>
     document.addEventListener("astro:page-load", () => {
         const wrapper = document.getElementById("phoneWrapper");
-        const video = document.getElementById("heroVideo") as HTMLVideoElement;
+        const video = document.getElementById(
+            "heroVideo",
+        ) as HTMLVideoElement | null;
         const loader = document.getElementById("videoLoader");
         const poster = document.getElementById("posterImg");
 
@@ -159,14 +206,34 @@ const videoMp4 =
 
         video.loop = true;
         video.muted = true;
+        video.defaultMuted = true;
 
         let sourceAttached = false;
+        let isInView = false;
+        let lastKnownTime = 0;
+        let retryTimers: number[] = [];
+        let gestureBound = false;
 
-        const playLoop = () => {
-            video.loop = true;
-            video.play().catch(() => {
-                if (loader) loader.style.display = "none";
-            });
+        const clearRetries = () => {
+            retryTimers.forEach((id) => window.clearTimeout(id));
+            retryTimers = [];
+        };
+
+        const bindGestureFallback = () => {
+            if (gestureBound) return;
+            gestureBound = true;
+            const resumeOnGesture = () => {
+                gestureBound = false;
+                if (isInView && document.visibilityState === "visible") {
+                    ensurePlaying();
+                }
+            };
+            const opts = {
+                once: true,
+                passive: true,
+            } as AddEventListenerOptions;
+            window.addEventListener("touchstart", resumeOnGesture, opts);
+            window.addEventListener("pointerdown", resumeOnGesture, opts);
         };
 
         const attachPreferredSource = () => {
@@ -191,28 +258,115 @@ const videoMp4 =
                 video.appendChild(s);
             }
 
-            video.addEventListener(
-                "playing",
-                () => {
-                    video.classList.add("is-playing");
-                    if (loader) loader.style.opacity = "0";
-                    setTimeout(() => {
-                        if (poster)
-                            (poster as HTMLElement).style.visibility = "hidden";
-                        if (loader) loader.style.display = "none";
-                    }, 1000);
-                },
-                { once: true },
-            );
+            video.addEventListener("playing", () => {
+                clearRetries();
+                video.classList.add("is-playing");
+                if (loader) loader.style.opacity = "0";
+                window.setTimeout(() => {
+                    if (poster)
+                        (poster as HTMLElement).style.visibility = "hidden";
+                    if (loader) loader.style.display = "none";
+                }, 600);
+            });
+
+            video.addEventListener("timeupdate", () => {
+                if (!video.paused && video.currentTime > 0) {
+                    lastKnownTime = video.currentTime;
+                }
+            });
 
             // Guarantee seamless restart at frame 0 if a browser ever stops at `ended`
             video.addEventListener("ended", () => {
                 video.currentTime = 0;
-                playLoop();
+                ensurePlaying();
+            });
+
+            // Recover if OS silently pauses or stalls the hardware decoder while visible
+            video.addEventListener("pause", () => {
+                if (
+                    isInView &&
+                    document.visibilityState === "visible" &&
+                    !video.ended
+                ) {
+                    retryTimers.push(
+                        window.setTimeout(() => {
+                            if (
+                                isInView &&
+                                document.visibilityState === "visible" &&
+                                video.paused
+                            ) {
+                                ensurePlaying();
+                            }
+                        }, 250),
+                    );
+                }
+            });
+
+            video.addEventListener("stalled", () => {
+                if (isInView && document.visibilityState === "visible") {
+                    recoverAndPlay();
+                }
             });
 
             video.preload = "auto";
             video.load();
+        };
+
+        const tryPlayWithRetry = (attempt = 0) => {
+            if (!isInView || document.visibilityState !== "visible") return;
+            video.muted = true;
+            video.loop = true;
+
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {
+                    if (loader) loader.style.display = "none";
+                    if (attempt < 3) {
+                        const delays = [180, 500, 1100];
+                        retryTimers.push(
+                            window.setTimeout(
+                                () => tryPlayWithRetry(attempt + 1),
+                                delays[attempt],
+                            ),
+                        );
+                    } else {
+                        bindGestureFallback();
+                    }
+                });
+            }
+        };
+
+        const recoverAndPlay = () => {
+            if (!sourceAttached) {
+                attachPreferredSource();
+            }
+            const resumeAt = lastKnownTime;
+            const onCanPlay = () => {
+                if (
+                    resumeAt > 0 &&
+                    Number.isFinite(video.duration) &&
+                    resumeAt < video.duration
+                ) {
+                    try {
+                        video.currentTime = resumeAt;
+                    } catch {}
+                }
+                tryPlayWithRetry(0);
+            };
+            video.addEventListener("canplay", onCanPlay, { once: true });
+            video.load();
+        };
+
+        const ensurePlaying = () => {
+            clearRetries();
+            if (!sourceAttached) {
+                attachPreferredSource();
+            }
+            if (video.readyState < 2) {
+                recoverAndPlay();
+            } else {
+                tryPlayWithRetry(0);
+            }
         };
 
         // Preload the exact matching video in the background after initial page load
@@ -235,29 +389,77 @@ const videoMp4 =
             window.addEventListener("load", schedulePreload, { once: true });
         }
 
+        const isLanding =
+            document.documentElement.classList.contains("is-landing");
+        const scrollRoot = isLanding
+            ? document.getElementById("main-scroll-container")
+            : null;
+
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        attachPreferredSource();
-                        playLoop();
-                        observer.disconnect();
+                    isInView = entry.isIntersecting;
+                    if (isInView) {
+                        if (document.visibilityState === "visible") {
+                            ensurePlaying();
+                        }
+                    } else if (sourceAttached && !video.paused) {
+                        video.pause();
                     }
                 });
             },
-            { threshold: 0.15 },
+            { root: scrollRoot, threshold: 0.15 },
         );
 
         observer.observe(wrapper);
 
-        document.addEventListener("visibilitychange", () => {
-            if (
-                document.visibilityState === "visible" &&
-                video.readyState >= 2
-            ) {
-                playLoop();
+        const handleWake = () => {
+            if (document.visibilityState !== "visible") {
+                clearRetries();
+                if (sourceAttached && !video.paused) {
+                    lastKnownTime = video.currentTime || lastKnownTime;
+                    video.pause();
+                }
+                return;
             }
-        });
+
+            // Re-check viewport bounds in case the user unlocked on this section
+            const rect = wrapper.getBoundingClientRect();
+            const vh =
+                window.innerHeight || document.documentElement.clientHeight;
+            const visibleNow = rect.bottom > 40 && rect.top < vh - 40;
+            if (visibleNow) {
+                isInView = true;
+                // Wait a brief moment for mobile OS video decoder to finish waking up
+                clearRetries();
+                retryTimers.push(
+                    window.setTimeout(() => {
+                        if (
+                            document.visibilityState === "visible" &&
+                            video.paused
+                        ) {
+                            ensurePlaying();
+                        }
+                    }, 120),
+                );
+            }
+        };
+
+        document.addEventListener("visibilitychange", handleWake);
+        window.addEventListener("pageshow", handleWake);
+        window.addEventListener("focus", handleWake);
+
+        document.addEventListener(
+            "astro:before-swap",
+            () => {
+                clearRetries();
+                observer.disconnect();
+                document.removeEventListener("visibilitychange", handleWake);
+                window.removeEventListener("pageshow", handleWake);
+                window.removeEventListener("focus", handleWake);
+            },
+            { once: true },
+        );
     });
 </script>
 
@@ -334,6 +536,14 @@ const videoMp4 =
         margin-top: 6px;
     }
 
+    .mobile-only-cta {
+        display: none;
+    }
+
+    .video-sub {
+        max-width: 44ch;
+    }
+
     .visual-backlightstage {
         position: relative;
         display: flex;
@@ -349,11 +559,85 @@ const videoMp4 =
         height: 520px;
         background: radial-gradient(
             circle,
-            color-mix(in srgb, var(--primary) 14%, transparent) 0%,
-            transparent 70%
+            color-mix(in srgb, var(--primary) 16%, transparent) 0%,
+            color-mix(in srgb, var(--accent-warm) 8%, transparent) 44%,
+            transparent 72%
         );
         z-index: 1;
         pointer-events: none;
+        animation: ambientDrift 20s ease-in-out infinite;
+    }
+
+    .floating-badge {
+        position: absolute;
+        z-index: 6;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        pointer-events: none;
+    }
+
+    .floating-badge--top {
+        top: 12%;
+        left: 2%;
+        animation: gentleFloat 5.4s ease-in-out infinite;
+    }
+
+    .floating-badge--bottom {
+        bottom: 14%;
+        right: 2%;
+        animation: gentleFloat 6.2s ease-in-out infinite reverse;
+    }
+
+    .fb-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .fb-dot--sage {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+
+    .fb-dot--warm {
+        background: var(--accent-warm-soft);
+        color: var(--accent-warm);
+        border: 1px solid
+            color-mix(in srgb, var(--accent-warm) 28%, transparent);
+    }
+
+    .fb-text {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        line-height: 1.2;
+    }
+
+    .fb-text strong {
+        font-size: 0.82rem;
+        font-weight: 750;
+        color: var(--text-main);
+    }
+
+    .fb-text span {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+    }
+
+    @media (min-width: 1020px) {
+        .floating-badge {
+            display: flex;
+        }
     }
 
     .phone-frame-wrapper {
@@ -361,16 +645,23 @@ const videoMp4 =
         z-index: 2;
         width: auto;
         height: 68dvh;
-        max-height: 680px;
+        max-height: 660px;
         aspect-ratio: 540 / 1170;
         background-color: var(--bg-sub);
-        border-radius: 40px;
-        border: 1px solid var(--border-strong);
+        border-radius: 42px;
+        border: 1.5px solid var(--border-strong);
         box-shadow:
-            0 0 0 6px color-mix(in srgb, var(--bg-sub) 65%, transparent),
+            0 0 0 6px color-mix(in srgb, var(--bg-elevated) 86%, transparent),
+            0 0 0 7px var(--border),
+            0 28px 58px -16px rgba(16, 30, 22, 0.24),
             var(--shadow);
         backdrop-filter: blur(16px);
         overflow: hidden;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .phone-frame-wrapper:hover {
+        transform: translateY(-4px);
     }
 
     .app-video {
@@ -469,9 +760,19 @@ const videoMp4 =
             display: none;
         }
 
+        .mobile-only-cta {
+            display: flex;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .video-sub {
+            display: none;
+        }
+
         .phone-frame-wrapper {
-            height: 50dvh;
-            max-height: 430px;
+            height: 46dvh;
+            max-height: 390px;
             border-radius: 28px;
         }
 

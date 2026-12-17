@@ -6,24 +6,25 @@ const ui = {
         badge: "Your Yoga Therapist",
         role: "Founder of Tulaa & YogaWithLatika",
         name: "Latika Bissa",
+        quote: "Clinically crafted routines to heal gently, safe for beginners, seniors, and pregnancy.",
         siteUrl: "https://yogawithlatika.com/",
         siteLabel: "yogawithlatika.com",
         creds: [
             {
                 metric: "Gold Medalist",
-                label: "M.Sc. in Yoga Therapy",
+                label: "M.Sc. Yoga Therapy",
                 icon: "medal",
                 tone: "warm",
             },
             {
-                metric: "12+ Years Experience",
-                label: "Teaching & Clinical Care",
+                metric: "12+ Years",
+                label: "Clinical Yoga Care",
                 icon: "exp",
                 tone: "sage",
             },
             {
                 metric: "50 Lakh+ Views",
-                label: "★ 5.0 Rated on Google",
+                label: "★ 5.0 Google Rated",
                 icon: "star",
                 tone: "warm",
             },
@@ -39,6 +40,7 @@ const ui = {
         badge: "आपकी योग टीचर",
         role: "Tulaa और YogaWithLatika की संस्थापक",
         name: "लतिका बिस्सा",
+        quote: "सहज और सुरक्षित आराम के लिए तैयार योग प्लान, शुरुआती, बुजुर्गों और प्रेगनेंसी के लिए उपयुक्त।",
         siteUrl: "https://yogawithlatika.com/hi/",
         siteLabel: "yogawithlatika.com/hi",
         creds: [
@@ -49,8 +51,8 @@ const ui = {
                 tone: "warm",
             },
             {
-                metric: "12+ साल का अनुभव",
-                label: "शिक्षण व क्लिनिकल केयर",
+                metric: "12+ वर्ष",
+                label: "क्लिनिकल योग अनुभव",
                 icon: "exp",
                 tone: "sage",
             },
@@ -62,7 +64,7 @@ const ui = {
             },
             {
                 metric: "खास देखभाल",
-                label: "दर्द, PCOS और प्रेगनेंसी",
+                label: "दर्द, PCOS व प्रेगनेंसी",
                 icon: "heart",
                 tone: "sage",
             },
@@ -88,12 +90,18 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
                             decoding="async"
                         />
                     </div>
+                    <span class="avatar-verified" aria-hidden="true" title="Certified Yoga Therapist">
+                        <svg viewBox="0 0 20 20" width="13" height="13" fill="none">
+                            <path d="M5 10.5l3.2 3.2L15 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
                 </div>
 
                 <div class="author-intro">
                     <span class="badge-small">{t.badge}</span>
                     <h2 class="author-name">{t.name}</h2>
                     <p class="author-role">{t.role}</p>
+                    <p class="author-bio">{t.quote}</p>
 
                     <a
                         href={t.siteUrl}
@@ -129,8 +137,11 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
             </div>
 
             <div class="creds-grid">
-                {t.creds.map((c) => (
-                    <div class:list={["cred-item", `tone-${c.tone}`]}>
+                {t.creds.map((c, idx) => (
+                    <div
+                        class:list={["cred-item", `tone-${c.tone}`]}
+                        style={`--cred-idx: ${idx}`}
+                    >
                         <div class="cred-icon" aria-hidden="true">
                             {c.icon === "medal" && (
                                 <svg viewBox="0 0 28 28" fill="none">
@@ -242,6 +253,23 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
         overflow: hidden;
     }
 
+    .author-card::after {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            color-mix(in srgb, var(--accent-warm) 14%, transparent) 0%,
+            transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+    }
+
     .author-top {
         position: relative;
         z-index: 2;
@@ -267,8 +295,26 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
         border: 3px solid color-mix(in srgb, var(--primary) 45%, var(--border));
         background: var(--bg-sub);
         box-shadow:
+            0 0 0 0 color-mix(in srgb, var(--primary) 24%, transparent),
             0 10px 24px -6px var(--primary-glow),
             var(--shadow-sm);
+        animation: avatarHalo 5s ease-in-out infinite;
+    }
+
+    @keyframes avatarHalo {
+        0%,
+        100% {
+            box-shadow:
+                0 0 0 0 color-mix(in srgb, var(--primary) 22%, transparent),
+                0 10px 24px -6px var(--primary-glow),
+                var(--shadow-sm);
+        }
+        50% {
+            box-shadow:
+                0 0 0 7px color-mix(in srgb, var(--primary) 0%, transparent),
+                0 14px 28px -6px var(--primary-glow),
+                var(--shadow-sm);
+        }
     }
 
     .avatar-ring img {
@@ -278,6 +324,27 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
         left: 50%;
         top: 18%;
         transform: translateX(-50%);
+    }
+
+    .avatar-verified {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #ffffff;
+        border: 2.5px solid var(--bg-main);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-sm);
+        z-index: 3;
+    }
+
+    :global([data-theme="dark"]) .avatar-verified {
+        color: oklch(14% 0.02 155);
     }
 
     .author-intro {
@@ -356,19 +423,40 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 13px 16px;
+        padding: 14px 16px;
         border-radius: var(--radius-md);
         background: var(--bg-card-inner);
         border: 1px solid var(--border);
         min-width: 0;
+        opacity: 0;
+        transform: translateY(14px);
         transition:
-            transform 0.2s ease,
-            border-color 0.2s ease;
+            opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+        transition-delay: calc(var(--cred-idx, 0) * 80ms + 120ms);
+    }
+
+    :global(.is-visible) .cred-item {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .cred-item.tone-warm {
+        --cred-color: var(--accent-warm);
+        --cred-soft: var(--accent-warm-soft);
     }
 
     .cred-item:hover {
-        transform: translateY(-2px);
+        transition-delay: 0ms;
+        transform: translateY(-3px);
         border-color: var(--cred-color);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .cred-item:hover .cred-icon {
+        transform: scale(1.08) rotate(-4deg);
     }
 
     .cred-icon {
@@ -412,20 +500,27 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
 
     @media (max-width: 640px) {
         .author-card {
-            padding: 1.15rem 1rem;
-            gap: 0.9rem;
+            padding: 1.2rem 1rem;
+            gap: 0.95rem;
         }
 
         .author-top {
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 0.65rem;
+            gap: 0.6rem;
         }
 
         .avatar-ring {
-            width: 86px;
-            height: 86px;
+            width: 80px;
+            height: 80px;
+        }
+
+        .avatar-verified {
+            width: 24px;
+            height: 24px;
+            bottom: 0;
+            right: 0;
         }
 
         .author-intro {
@@ -435,52 +530,58 @@ const t = ui[currentLang as keyof typeof ui] || ui.en;
         }
 
         .author-name {
-            font-size: 1.55rem;
+            font-size: 1.48rem;
         }
 
         .author-role {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
         }
 
         .author-bio {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             line-height: 1.42;
+            max-width: 34ch;
         }
 
         .author-website-pill {
-            padding: 6px 12px;
-            font-size: 0.78rem;
-            margin-top: 4px;
+            padding: 5px 12px;
+            font-size: 0.76rem;
+            margin-top: 2px;
         }
 
         .creds-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
-            padding-top: 0.75rem;
+            padding-top: 0.8rem;
         }
 
         .cred-item {
-            padding: 10px;
-            gap: 9px;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 11px 12px;
+            gap: 7px;
+            border-radius: 14px;
         }
 
         .cred-icon {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 9px;
         }
 
         .cred-icon svg {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
         }
 
         .cred-metric {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
+            line-height: 1.2;
         }
 
         .cred-label {
             font-size: 0.72rem;
+            line-height: 1.25;
         }
     }
 </style>
